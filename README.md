@@ -1,152 +1,169 @@
 <p align="center">
-  <a href="https://github.com/yannick80/ha-garage-charger/releases/latest">
-    <img alt="Latest release" src="https://img.shields.io/github/v/release/yannick80/ha-garage-charger?label=release"/>
+  <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=yannick80&repository=ha-garage-charger&category=integration">
+    <img alt="Open in the Home Assistant Marketplace" src="https://my.home-assistant.io/badges/marketplace_repository.svg"/>
   </a>
-  <a href="https://www.home-assistant.io">
-    <img alt="HA 2024.11+" src="https://img.shields.io/badge/HA-2024.11%2B-blue.svg"/>
-  </a>
-  <a href="https://github.com/yannick80/ha-garage-charger/actions/workflows/validate.yml">
-    <img alt="Validate" src="https://img.shields.io/github/actions/workflow/status/yannick80/ha-garage-charger/validate.yml?branch=main&label=validate"/>
-  </a>
-  <a href="LICENSE">
-    <img alt="License" src="https://img.shields.io/github/license/yannick80/ha-garage-charger.svg"/>
-  </a>
+</p>
+<p align="center">
+  <a href="https://github.com/yannick80/ha-garage-charger/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yannick80/ha-garage-charger?label=release"/></a>
+  <a href="https://www.home-assistant.io"><img alt="HA 2024.11+" src="https://img.shields.io/badge/HA-2024.11%2B-blue.svg"/></a>
+  <a href="https://github.com/yannick80/ha-garage-charger/actions/workflows/validate.yml"><img alt="Validate" src="https://img.shields.io/github/actions/workflow/status/yannick80/ha-garage-charger/validate.yml?branch=main&label=validate"/></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/yannick80/ha-garage-charger.svg"/></a>
 </p>
 
 # Garage Charger
 
-A Home Assistant integration and dashboard card for a **wallbox in the
-garage**, plus a matching **ESPHome touch display**. Inspired by
-[evcc-garage-display](https://github.com/tobymarks/evcc-garage-display), but
-it runs on Home Assistant instead of evcc.
+A Home Assistant integration and dashboard card for a **wallbox in the garage**, plus a matching **ESPHome touch display** for the wall. It counts charging time and charged energy per session and gives you one big Start/Stop button.
 
-| Dashboard card | Wall display (ESP32-S3, 4″) |
-|---|---|
-| ![Card](docs/screenshot-dashboard-card.jpg) | ![Display](docs/screenshot-states.png) |
+Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS)) with a **Shelly 3EM-63T Gen3** measuring the charging power. It works with any charger whose status sensor reports `preparing` / `charging` / … and that exposes start and stop button entities.
 
-Built for an **Alpha ESS** wallbox (via
-[homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS))
-with a **Shelly 3EM-63T Gen3** measuring the charging power. It works with any
-charger whose status sensor reports `preparing` / `charging` / … and that
-exposes start/stop button entities.
+![The card in light and dark theme: plugged in and ready, charging at 7.4 kW, no vehicle, paused for lack of PV, and the dark garage-display look](docs/preview.png)
 
-## Features
+<!-- ha-marketplace:exclude-start -->
+**Contents:**
+[What you get](#what-you-get) ·
+[Before you start](#before-you-start) ·
+[Installation](#installation) ·
+[Set up](#set-up) ·
+[Dashboard card](#dashboard-card) ·
+[Charging sessions](#charging-sessions) ·
+[ESPHome display](#esphome-display-optional) ·
+[Troubleshooting & FAQ](#troubleshooting--faq) ·
+[For developers](#for-developers)
+<!-- ha-marketplace:exclude-end -->
 
-- **Charging time** (`Ladedauer`) and **charged energy** (`Geladen`, kWh) per
-  session:
-  - **Start:** the session starts at the first change to `charging`.
-  - **Background pauses:** the session continues through pauses (e.g. the
-    wallbox stops for lack of PV). Time only counts while actually charging.
-  - **Stop button:** pressing Stop anywhere (display, dashboard, app) resets
-    both values to zero.
-  - **Unplugging without Stop:** the values are kept until the next session
-    starts.
-  - **Persistence:** values survive Home Assistant restarts.
-- **Dashboard card** `custom:garage-charger-card`:
-  - shows status, power, clock, charging time, energy and one big
-    Start/Stop button;
-  - is **loaded automatically** by the integration: it is registered as a
-    dashboard resource, so you add no resource and copy no file;
-  - uses your **theme colours** (light and dark); `display_style: true`
-    switches to the dark look of the garage display;
-  - has a visual editor (pick the charger, title, clock, look);
-  - works on old wall tablets and WebViews (legacy-safe JavaScript);
-  - follows the HA language (German/English).
-- **ESPHome display** with the same look (see [`esphome/`](esphome/)).
+## What you get
+
+- **Two sensors per charger:** charging time (`Ladedauer`) and charged energy (`Geladen`, kWh) of the current session. They pause with the charger and survive restarts.
+- **A dashboard card** with status, power, clock, charging time, energy and one big Start/Stop button. It ships with the integration and is registered automatically: no second repository, no resource to add, no file to copy.
+- **Your theme colours** in light and dark, or the dark look of the garage display with `display_style: true`.
+- **A visual editor:** pick the charger, the title, the clock and the look.
+- **Works on old wall tablets** and WebViews (legacy-safe JavaScript).
+- **German and English**, following the Home Assistant language.
+- **An optional ESPHome display** with the same look for a 4″ touch panel in the garage.
+
+<details>
+<summary>German interface (Deutsch)</summary>
+
+![Die Karte auf Deutsch, helles und dunkles Theme](docs/preview-de.png)
+
+</details>
+
+## Before you start
+
+- [ ] **Home Assistant 2024.11 or newer.**
+- [ ] **A charger in Home Assistant** with a **status** sensor (`available`, `preparing`, `charging`, …) and **start** and **stop** button entities.
+- [ ] **A power sensor and an energy meter** for the wallbox, for example a Shelly 3EM-63T Gen3 in the distribution board.
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Home Assistant 2026.11 and newer (Marketplace)
+
+**One click:** select this button, then confirm in your Home Assistant.
+
+[![Open Marketplace repository on My Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=yannick80&repository=ha-garage-charger&category=integration)
+
+**Or by hand:**
+
+1. In Home Assistant, go to **Settings** > **Marketplace**.
+2. In the upper-right corner, select **Add from link**.
+3. Under **GitHub link**, enter `https://github.com/yannick80/ha-garage-charger`. If Home Assistant asks for the type, choose **Integration**.
+4. Open Garage Charger and select **Install**.
+5. Restart Home Assistant.
+
+### Home Assistant 2026.10 and older (HACS)
+
+[![Open in HACS on My Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=yannick80&repository=ha-garage-charger&category=integration)
+
+1. Open **HACS** in the sidebar.
+2. Select the three dots in the upper-right corner, then **Custom repositories**.
+3. Enter `https://github.com/yannick80/ha-garage-charger`, choose the type **Integration**, and select **Add**.
+4. Open Garage Charger and select **Download**.
+5. Restart Home Assistant.
+
+### Manual installation
+
+1. Download the source code of the [latest release](https://github.com/yannick80/ha-garage-charger/releases/latest).
+2. Copy the folder `custom_components/garage_charger` to `config/custom_components/` (create the folder if it does not exist).
+3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Set up
+
+1. Go to **Settings** > **Devices & services** > **Add integration** and search for **Garage Charger**.
+2. Pick:
+   - the charger **status** sensor (e.g. `sensor.<serial>_ev_charger_status`),
+   - the charger **start** and **stop** buttons (e.g. `button.<serial>_start_charging` / `_stop_charging`),
+   - the **charging power** sensor (e.g. the Shelly's `sensor.<shelly>_total_active_power`),
+   - the **energy** meter of the wallbox (e.g. the Shelly's `sensor.<shelly>_total_active_energy`).
+
+With the name "Garage" this creates `sensor.garage_ladedauer` and `sensor.garage_geladen`. You can change the entities later under **Configure**.
+
+## Dashboard card
+
+The integration registers the card itself as a dashboard resource (visible under **Settings** > **Dashboards** > **Resources**; do not remove it).
+
+1. Open a dashboard, select the pencil, then **Add card**.
+2. Search for **Garage Charger Card**. The editor selects the first configured charger and takes all entities from the integration.
+
+In YAML:
+
+```yaml
+type: custom:garage-charger-card
+entry_id: <id of the Garage Charger entry>   # filled in by the editor
+title: Garage
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `entry_id` | – | The Garage Charger entry. The editor fills in the first one. |
+| `title` | `Garage` | Card title |
+| `show_clock` | `true` | Show the time in the header |
+| `display_style` | `false` | Dark garage-display look instead of your theme colours |
+| `status_entity`, `power_entity`, `start_button`, `stop_button`, `duration_entity`, `energy_entity` | from the integration | Override a single entity. Cards that list the entities explicitly keep working. |
+
+If something is missing, the card shows a hint and disables the button. It never guesses an entity.
 
 ### Start / Stop logic
 
 | Charger status | Text | Button |
 |---|---|---|
-| `available` | Kein Fahrzeug verbunden | Start, disabled |
-| `preparing` | Angesteckt – bereit | **Laden starten** |
-| `charging` | Lädt | **Laden stoppen** |
-| `suspended_evse` | Pausiert – zu wenig PV | **Laden stoppen** |
-| `suspended_ev` | Vom Fahrzeug pausiert | **Laden stoppen** |
-| `finishing` / `faulted` / other | Ladevorgang beendet / Fehler am Lader / Lader offline | disabled |
+| `available` | No vehicle connected | Start, disabled |
+| `preparing` | Plugged in – ready | **Start charging** |
+| `charging` | Charging | **Stop charging** |
+| `suspended_evse` | Paused – not enough PV | **Stop charging** |
+| `suspended_ev` | Paused by vehicle | **Stop charging** |
+| `finishing` / `faulted` / other | Charging finished / Charger fault / Charger offline | disabled |
 
-Cloud chargers report a new status with a delay. After a press the button
-shows "Bitte warten…" until the status changes (at most 2 min).
+Cloud chargers report a new status with a delay. After a tap the button shows *Please wait…* until the status changes, at most 2 minutes. The display uses the same logic.
 
-## Installation (HACS)
+## Charging sessions
 
-1. HACS → ⋮ → **Custom repositories**: add
-   `https://github.com/yannick80/ha-garage-charger` as type **Integration**.
-2. Search for **Garage Charger**, install it, and restart Home Assistant.
-3. **Settings → Devices & services → Add integration → Garage Charger** and
-   pick:
-   - the charger **status** sensor (e.g. `sensor.<serial>_ev_charger_status`),
-   - the charger **start** and **stop** buttons
-     (e.g. `button.<serial>_start_charging` / `_stop_charging`),
-   - the **charging power** sensor (e.g. the Shelly's
-     `sensor.<shelly>_total_active_power`),
-   - the **energy** meter of the wallbox (e.g. the Shelly's
-     `sensor.<shelly>_total_active_energy`).
-
-   With the name "Garage" this creates `sensor.garage_ladedauer` and
-   `sensor.garage_geladen`. You can change the entities later under
-   *Configure*.
-4. Dashboard → **Add card → Garage Charger Card**. The editor selects the
-   first configured charger and takes all entities from the integration.
-   In YAML:
-
-```yaml
-type: custom:garage-charger-card
-entry_id: <id of the Garage Charger entry>   # filled in by the editor
-title: Garage        # optional
-show_clock: true     # optional
-display_style: false # optional: dark garage-display look instead of theme colours
-```
-
-Any entity can be overridden explicitly (`status_entity`, `power_entity`,
-`start_button`, `stop_button`, `duration_entity`, `energy_entity`). Cards
-that list the entities explicitly keep working.
-
-If something is missing, the card shows a hint and disables the button. It
-never guesses an entity.
-
-### Upgrading from a pre-release install (before v1.0.0)
-
-- Open the integration → **Configure** and add the **start button** and the
-  **charging power** sensor. The card needs both and tells you if they are
-  missing.
-- If you ever added `/local/garage-charger-card.js` as a resource by hand,
-  remove it (*Settings → Dashboards → Resources*). The integration loads the
-  card itself and logs a warning while the old entry exists.
-
-### Card not showing ("Custom element doesn't exist")
-
-1. Open `/garage_charger/garage-charger-card.js` in the browser. A 404 means
-   the integration is not loaded.
-2. *Settings → Dashboards → Resources* should list
-   `/garage_charger/garage-charger-card.js?v=…` with type *JavaScript module*.
-3. Do a hard reload (Ctrl+Shift+R). In the companion app or on a wall
-   display, clear the frontend cache.
+- **Start:** a session starts at the first change to `charging`.
+- **Background pauses:** the session continues through pauses (e.g. the wallbox stops for lack of PV). Time only counts while actually charging.
+- **Stop button:** pressing Stop anywhere (display, dashboard, app) resets both values to zero.
+- **Unplugging without Stop:** the values are kept until the next session starts.
+- **Restarts:** the values survive Home Assistant restarts.
 
 ## ESPHome display (optional)
 
-You need a **Guition ESP32-4848S040C** (ESP32-S3, 4″ 480×480 IPS, capacitive
-touch). It is the same board as evcc-garage-display.
+![The garage display: ready, charging, paused for lack of PV, no vehicle](docs/screenshot-states.png)
 
-1. Set the entity IDs under `substitutions` in
-   [`esphome/garage-display.yaml`](esphome/garage-display.yaml).
-2. Create a device in the ESPHome Device Builder and paste the YAML. Add the
-   values from `secrets.yaml.example` to your secrets.
+You need a **Guition ESP32-4848S040C** (ESP32-S3, 4″ 480×480 IPS, capacitive touch), the same board as evcc-garage-display.
+
+1. Set the entity IDs under `substitutions` in [`esphome/garage-display.yaml`](esphome/garage-display.yaml).
+2. Create a device in the ESPHome Device Builder and paste the YAML. Add the values from `secrets.yaml.example` to your secrets.
 3. Flash the first time over USB-C. Later updates go over Wi-Fi.
-4. In HA: *Settings → Devices → ESPHome → Garage Display → Configure* → enable
-   **"Allow the device to perform Home Assistant actions"**.
+4. In Home Assistant: **Settings** > **Devices & services** > **ESPHome** > **Garage Display** > **Configure**, and enable **Allow the device to perform Home Assistant actions**.
 
-Display behaviour:
-- The screen turns off after 120 s, but never while charging.
-- The first touch only wakes it.
+How the display behaves:
+
+- The screen turns off after 120 s, but never while charging. The first touch only wakes it.
 - Any status change wakes the screen.
-- A red Wi-Fi icon means the connection to HA is lost.
-- `sensor.garage_display_board_temperature` reports the chip temperature
-  every minute (a 5-minute moving average). It runs a few °C above the air
-  around the board, so it shows summer and winter extremes in the garage.
+- A red Wi-Fi icon means the connection to Home Assistant is lost.
+- `sensor.garage_display_board_temperature` reports the chip temperature every minute (a 5-minute moving average). It runs a few °C above the air around the board, so it shows summer and winter extremes in the garage.
 
-Example warning (the threshold is a suggestion: LCD panels of this class are
-typically rated to about 60–70 °C):
+Example warning (the threshold is a suggestion: LCD panels of this class are typically rated to about 60–70 °C):
 
 ```yaml
 automation:
@@ -164,18 +181,37 @@ automation:
 
 ### Mounting in a garage
 
-- **Not directly on sheet metal:** use a wooden or plastic backing plate
-  with an air gap, out of direct sun, not above the parking space.
+- **Not directly on sheet metal:** use a wooden or plastic backing plate with an air gap, out of direct sun, not above the parking space.
 - **Keep it powered:** the board's own heat helps against condensation.
-- **Power:** use a certified 5 V source, for example a USB-C wall-socket
-  insert or a DIN-rail power supply. Plan for at least 5 V / 1 A.
+- **Power:** use a certified 5 V source, for example a USB-C wall-socket insert or a DIN-rail power supply. Plan for at least 5 V / 1 A.
 
-## Hardware note
+### Hardware note
 
-The Shelly 3EM-63T Gen3 goes into the distribution board on the wallbox
-supply. **That is mains work and must be done by a qualified electrician.**
+The Shelly 3EM-63T Gen3 goes into the distribution board on the wallbox supply. **That is mains work and must be done by a qualified electrician.**
 
-## Development
+## Troubleshooting & FAQ
+
+### The card says "Custom element doesn't exist"
+
+1. Open `/garage_charger/garage-charger-card.js` in the browser. A 404 means the integration is not loaded.
+2. **Settings** > **Dashboards** > **Resources** should list `/garage_charger/garage-charger-card.js?v=…` with type *JavaScript module*.
+3. Reload with the cache cleared (Ctrl+Shift+R). In the companion app or on a wall display, clear the frontend cache.
+
+### The card shows "Missing entities"
+
+Open the integration, select **Configure**, and add the entities the hint names. Installs from before v1.0.0 need the **start button** and the **charging power** sensor added this way.
+
+### I added the card as a resource by hand before v1.0.0
+
+Remove `/local/garage-charger-card.js` under **Settings** > **Dashboards** > **Resources**. The integration loads the card itself and logs a warning while the old entry exists.
+
+### The button stays on "Please wait…"
+
+The charger has not reported a new status yet. Cloud chargers take about a minute; after 2 minutes the button is usable again. If the press itself fails, the card shows the error under the button.
+
+Issues: [github.com/yannick80/ha-garage-charger/issues](https://github.com/yannick80/ha-garage-charger/issues/new/choose). Please include the integration version, Home Assistant version, your charger and the card YAML.
+
+## For developers
 
 ```bash
 pip install -r requirements_test.txt
@@ -184,7 +220,7 @@ pytest                      # integration, card registration, card source rules
 node --test tests/*.mjs     # card behaviour (no npm dependencies)
 ```
 
-See [AGENTS.md](AGENTS.md) for the rules this repo follows.
+Preview images: `sh docs/render-previews.sh` (Google Chrome and Python 3). See [AGENTS.md](AGENTS.md) for the rules this repo follows and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Credits
 

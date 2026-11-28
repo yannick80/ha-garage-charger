@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Renders the README preview images: the real card from
+     custom_components/garage_charger/www/ with a mocked ha-card and a mocked
+     hass object. Not Home Assistant itself.
+
+     Parameters:  ?lang=en|de
+
+     Regenerate the images from the repo root:  sh docs/render-previews.sh -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; font-family: Roboto, -apple-system, "Segoe UI", sans-serif; }
+  .theme { padding: 12px 16px 16px; }
+  .theme h3 { margin: 0 4px 8px; font-size: 13px; font-weight: 400; color: var(--secondary-text-color); }
+  .row { display: flex; }
+  .row garage-charger-card { flex: none; width: 310px; margin-right: 16px; }
+  .row garage-charger-card:last-child { margin-right: 0; }
+  .light {
+    background: #f2f2f2; --card-background-color: #fff; --secondary-background-color: #f0f0f0;
+    --primary-text-color: #212121; --secondary-text-color: #727272; --disabled-text-color: #9e9e9e;
+  }
+  .dark {
+    background: #111; --card-background-color: #1c1c1c; --secondary-background-color: #282828;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --disabled-text-color: #6f6f6f;
+  }
+  .theme { --success-color: #43a047; --error-color: #db4437; --text-primary-color: #fff; }
+</style>
+</head>
+<body>
+<script>
+  // the card has a node test hook; make sure it stays off in the browser
+  window.module = undefined;
+</script>
+<script src="../custom_components/garage_charger/www/garage-charger-card.js"></script>
+<script>
+  (async function () {
+    await document.fonts.ready;
+    const lang = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+    const T = {
+      en: { light: "Light theme", dark: "Dark theme", display: "right: display_style: true" },
+      de: { light: "Helles Theme", dark: "Dunkles Theme", display: "rechts: display_style: true" },
+    }[lang];
+
+    const ENTITIES = {
+      status_entity: "sensor.wallbox_status",
+      power_entity: "sensor.wallbox_power",
+      start_button: "button.wallbox_start",
+      stop_button: "button.wallbox_stop",
+      duration_entity: "sensor.garage_ladedauer",
+      energy_entity: "sensor.garage_geladen",
+    };
+    function hass(status, kw, minutes, kwh) {
+      const st = (state, attributes) => ({ state: String(state), attributes: attributes || {} });
+      return {
+        locale: { language: lang }, language: lang,
+        states: {
+          "sensor.wallbox_status": st(status),
+          "sensor.wallbox_power": st(kw * 1000, { unit_of_measurement: "W" }),
+          "sensor.garage_ladedauer": st(minutes, { unit_of_measurement: "min" }),
+          "sensor.garage_geladen": st(kwh, { unit_of_measurement: "kWh" }),
+        },
+        callService() { return Promise.resolve(); },
+      };
+    }
+    const READY = hass("preparing", 0, 0, 0);
+    const CHARGING = hass("charging", 7.4, 102, 12.3);
+    const PAUSED = hass("suspended_evse", 0, 102, 12.3);
+    const EMPTY = hass("available", 0, 0, 0);
+
+    const rows = [
+      ["light", T.light, [[READY], [CHARGING], [EMPTY]]],
+      ["dark", T.dark + " · " + T.display, [[CHARGING], [PAUSED], [CHARGING, { display_style: true }]]],
+    ];
+    for (const [theme, label, cards] of rows) {
+      const section = document.createElement("div");
+      section.className = "theme " + theme;
+      const head = document.createElement("h3");
+      head.textContent = label;
+      const row = document.createElement("div");
+      row.className = "row";
+      for (const [h, extra] of cards) {
+        const c = document.createElement("garage-charger-card");
+        c.setConfig(Object.assign({ title: "Garage" }, ENTITIES, extra || {}));
+        c.hass = h;
+        row.appendChild(c);
+      }
+      section.append(head, row);
+      document.body.appendChild(section);
+    }
+  })();
+</script>
+</body>
+</html>
