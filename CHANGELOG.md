@@ -6,12 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-28
+
 ### Changed
 - Card: looks like the other dashboard cards. It uses the normal card background, border and font of your theme, a single status line with the power next to it, and a 48 px button. Its height follows the content instead of 8 grid rows. *Paused* shows an amber icon. `display_style: true` keeps the dark colours of the garage display.
+- README: same layout as the other projects (Marketplace and HACS buttons, contents, checklist, options table, troubleshooting) with preview images rendered from the real card in light and dark theme, English and German.
 
 ### Removed
 - Card: the header row with title and clock. `title` and `show_clock` are no longer in the editor; existing configurations that set them keep working and are simply ignored.
-- README: same layout as the other projects (Marketplace and HACS buttons, contents, checklist, options table, troubleshooting) with preview images rendered from the real card in light and dark theme, English and German.
 
 ## [1.1.1] - 2026-11-26
 
@@ -61,6 +63,8 @@ First release.
 - **Tests and CI:** session logic, card registration, websocket, card source
   rules, `node --test` card tests, HACS and hassfest checks.
 
-[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/yannick80/ha-garage-charger/releases/tag/v1.0.0
