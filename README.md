@@ -16,7 +16,7 @@ A Home Assistant integration and dashboard card for a **wallbox in the garage**,
 
 Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS)) with a **Shelly 3EM-63T Gen3** measuring the charging power. It works with any charger whose status sensor reports `preparing` / `charging` / … and that exposes start and stop button entities.
 
-![The card in light and dark theme: plugged in and ready, charging at 7.4 kW, no vehicle, paused for lack of PV, and the dark garage-display look](docs/preview.png)
+![The card in light and dark theme: plugged in and ready, charging at 7.4 kW, no vehicle, paused for lack of PV, and the dark garage-display colours](docs/preview.png)
 
 <!-- ha-marketplace:exclude-start -->
 **Contents:**
@@ -35,7 +35,7 @@ Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.
 
 - **Two sensors per charger:** charging time (`Ladedauer`) and charged energy (`Geladen`, kWh) of the current session. They pause with the charger and survive restarts.
 - **A dashboard card** with status, power, clock, charging time, energy and one big Start/Stop button. It ships with the integration and is registered automatically: no second repository, no resource to add, no file to copy.
-- **Your theme colours** in light and dark, or the dark look of the garage display with `display_style: true`.
+- **Looks like a normal Home Assistant card:** theme background, border and fonts, the same sizes as other cards, height follows the content. `display_style: true` switches to the dark colours of the garage display.
 - **A visual editor:** pick the charger, the title, the clock and the look.
 - **Works on old wall tablets** and WebViews (legacy-safe JavaScript).
 - **German and English**, following the Home Assistant language.
@@ -119,7 +119,7 @@ title: Garage
 | `entry_id` | – | The Garage Charger entry. The editor fills in the first one. |
 | `title` | `Garage` | Card title |
 | `show_clock` | `true` | Show the time in the header |
-| `display_style` | `false` | Dark garage-display look instead of your theme colours |
+| `display_style` | `false` | Dark colours of the garage display instead of your theme colours |
 | `status_entity`, `power_entity`, `start_button`, `stop_button`, `duration_entity`, `energy_entity` | from the integration | Override a single entity. Cards that list the entities explicitly keep working. |
 
 If something is missing, the card shows a hint and disables the button. It never guesses an entity.

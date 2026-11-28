@@ -14,7 +14,7 @@
  * start_button, stop_button, duration_entity, energy_entity).
  *
  * Legacy-safe on purpose (old WebViews, see AGENTS.md): own scope, ES2019
- * syntax only, no flex/grid `gap`, no color-mix().
+ * syntax only, no flex/grid `gap`, no color-mix(), no `inset`.
  */
 (function () {
   "use strict";
@@ -174,66 +174,70 @@
   }
 
   // --------------------------------------------------------------- card --
-  // Colours: HA theme variables by default; `display_style: true` switches to
-  // the dark look of the garage display. Plain fallbacks for every variable.
+  // Same look as the other dashboard cards: a normal ha-card (theme
+  // background, border and radius), 16px title, 14px rows, 48px button.
+  // `display_style: true` switches to the dark colours of the garage display.
+  // Tints use a ::before layer with currentColor (no colour mixing, old WebViews).
   var STYLE =
-    ":host{display:block;height:100%;" +
+    ":host{display:block;" +
     "--gc-bg:var(--ha-card-background,var(--card-background-color,#fff));" +
-    "--gc-tile:var(--secondary-background-color,#f2f3f5);" +
     "--gc-text:var(--primary-text-color,#212121);" +
     "--gc-dim:var(--secondary-text-color,#727272);" +
     "--gc-green:var(--success-color,#43a047);" +
     "--gc-on-green:var(--text-primary-color,#fff);" +
     "--gc-red:var(--error-color,#db4437);" +
     "--gc-on-red:var(--text-primary-color,#fff);" +
-    "--gc-off-bg:var(--secondary-background-color,#e8e8e8);" +
-    "--gc-off-text:var(--disabled-text-color,#9e9e9e);" +
-    "--gc-err-bg:rgba(219,68,55,.12);" +
-    "--gc-font:var(--ha-font-family-body,var(--paper-font-body1_-_font-family,system-ui)),sans-serif}" +
-    ".card.display{--gc-bg:#0B0E14;--gc-tile:#171C27;--gc-text:#ECEFF4;--gc-dim:#8B93A5;" +
-    "--gc-green:#0FDE41;--gc-on-green:#0B0E14;--gc-red:#E5484D;--gc-on-red:#fff;" +
-    "--gc-off-bg:#252C3B;--gc-off-text:#5C6578;--gc-err-bg:#3A1D22;--gc-font:Montserrat,system-ui,sans-serif}" +
-    ".card{box-sizing:border-box;height:100%;background:var(--gc-bg);color:var(--gc-text);" +
-    "border-radius:var(--ha-card-border-radius,12px);padding:16px;overflow:hidden;" +
-    "font-family:var(--gc-font);display:flex;flex-direction:column}" +
-    ".head{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:600;padding:0 4px;margin-bottom:12px}" +
-    ".tile{background:var(--gc-tile);border-radius:18px}" +
-    ".main{padding:14px 16px 22px;margin-bottom:12px;flex:1 1 auto}" +
-    ".status{display:flex;align-items:center;font-size:19px}" +
-    ".status svg{width:44px;height:44px;fill:currentColor;flex:none;margin-right:14px}" +
-    ".ico-charging{color:var(--gc-green)}.ico-faulted{color:var(--gc-red)}.ico-idle{color:var(--gc-dim)}.ico-ready{color:var(--gc-text)}" +
-    ".power{display:flex;justify-content:center;align-items:flex-end;margin-top:6px}" +
-    ".power .num{font-size:76px;font-weight:700;line-height:1;letter-spacing:-1px;margin:0 8px}" +
+    "--gc-amber:var(--warning-color,#ffa600);" +
+    "--gc-off-text:var(--disabled-text-color,#9e9e9e)}" +
+    ".card.display{--gc-bg:#0B0E14;--gc-text:#ECEFF4;--gc-dim:#8B93A5;" +
+    "--gc-green:#0FDE41;--gc-on-green:#0B0E14;--gc-red:#E5484D;--gc-on-red:#fff;--gc-amber:#F5A524;" +
+    "--gc-off-text:#5C6578;background:var(--gc-bg);font-family:Montserrat,system-ui,sans-serif}" +
+    ".card{display:block;box-sizing:border-box;height:100%;padding:14px 16px 12px;overflow:hidden;color:var(--gc-text)}" +
+    ".head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}" +
+    "#title{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#clock{flex:none;margin-left:8px;font-size:13px;color:var(--gc-dim)}" +
+    ".main{display:flex;align-items:center}" +
+    "#ico{flex:none;display:flex;margin-right:12px}" +
+    "#ico svg{width:24px;height:24px;fill:currentColor}" +
+    ".ico-charging{color:var(--gc-green)}.ico-faulted{color:var(--gc-red)}.ico-idle{color:var(--gc-dim)}" +
+    ".ico-ready{color:var(--gc-text)}.ico-paused{color:var(--gc-amber)}" +
+    "#status{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.3}" +
+    ".power{flex:none;display:flex;align-items:baseline;margin-left:10px;white-space:nowrap}" +
+    ".power .num{font-size:28px;font-weight:500;line-height:1.1}" +
     ".power .num.on{color:var(--gc-green)}" +
-    ".power .unit{font-size:20px;color:var(--gc-dim);padding-bottom:8px}" +
-    ".power svg{width:42px;height:42px;fill:var(--gc-green);padding-bottom:12px}" +
-    ".vals{display:flex;margin-bottom:12px}" +
-    ".val{flex:1 1 0;text-align:center;padding:10px 6px 8px}" +
-    ".val+.val{margin-left:12px}" +
-    ".val .v{font-size:26px;font-weight:600}" +
-    ".val .l{font-size:14px;color:var(--gc-dim);margin-top:2px}" +
-    "button{all:unset;box-sizing:border-box;width:100%;min-height:76px;border-radius:18px;" +
-    "display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:600;cursor:pointer;font-family:var(--gc-font)}" +
-    "button svg{width:26px;height:26px;fill:currentColor;margin-right:12px}" +
+    ".power .unit{font-size:14px;color:var(--gc-dim);margin-left:4px}" +
+    "#bolt{align-self:center;display:flex;margin-right:2px}" +
+    "#bolt svg{width:20px;height:20px;fill:var(--gc-green)}" +
+    ".vals{display:flex;margin-top:12px;padding-left:36px}" +
+    ".val{flex:1 1 0;min-width:0}" +
+    ".val .v{font-size:16px;font-weight:500}" +
+    ".val .l{font-size:11px;color:var(--gc-dim);margin-top:1px}" +
+    "button{all:unset;box-sizing:border-box;width:100%;min-height:48px;margin-top:14px;padding:12px 14px;border-radius:12px;" +
+    "display:flex;justify-content:center;align-items:center;font-size:15px;font-weight:500;cursor:pointer;" +
+    "font-family:inherit;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}" +
+    "button svg{width:20px;height:20px;fill:currentColor;margin-right:8px}" +
     "button:active{opacity:.8}" +
     "button.start{background:var(--gc-green);color:var(--gc-on-green)}" +
     "button.stop{background:var(--gc-red);color:var(--gc-on-red)}" +
-    "button.off,button.wait{background:var(--gc-off-bg);color:var(--gc-off-text);cursor:default}" +
-    ".msg{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--gc-err-bg);color:var(--gc-red);font-size:14px}" +
+    "button.off,button.wait{color:var(--gc-off-text);cursor:default}" +
+    "button.off:before,button.wait:before,.msg:before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;" +
+    "background:currentColor;opacity:.12;border-radius:inherit}" +
+    "button span{position:relative;display:flex}" +
+    ".msg{display:none;position:relative;margin-top:10px;padding:8px 12px;border-radius:10px;color:var(--gc-red);font-size:12px}" +
     ".msg.show{display:block}" +
     ".hidden{display:none!important}";
 
   var LAYOUT =
     '<ha-card class="card" id="card">' +
     '<div class="head"><span id="title"></span><span id="clock"></span></div>' +
-    '<div class="tile main">' +
-    '<div class="status"><span id="ico"></span><span id="status"></span></div>' +
-    '<div class="power"><span id="bolt">' + svg(ICONS.bolt) + "</span>" +
-    '<span class="num" id="power">--</span><span class="unit">kW</span></div>' +
+    '<div class="main">' +
+    '<span id="ico"></span><span id="status"></span>' +
+    '<span class="power"><span id="bolt">' + svg(ICONS.bolt) + "</span>" +
+    '<span class="num" id="power">--</span><span class="unit">kW</span></span>' +
     "</div>" +
     '<div class="vals" id="vals">' +
-    '<div class="tile val"><div class="v" id="dur">--</div><div class="l" id="dur_l"></div></div>' +
-    '<div class="tile val"><div class="v" id="kwh">--</div><div class="l" id="kwh_l"></div></div>' +
+    '<div class="val"><div class="v" id="dur">--</div><div class="l" id="dur_l"></div></div>' +
+    '<div class="val"><div class="v" id="kwh">--</div><div class="l" id="kwh_l"></div></div>' +
     "</div>" +
     '<button id="btn" class="off" type="button"><span id="btn_i"></span><span id="btn_t"></span></button>' +
     '<div class="msg" id="msg"></div>' +
@@ -268,14 +272,14 @@
       return { title: "Garage", show_clock: true };
     }
 
-    getCardSize() { return 8; }
+    getCardSize() { return 4; }
 
     getGridOptions() {
-      return { columns: 6, rows: 8, min_columns: 6, min_rows: 7 };
+      return { columns: 6, min_columns: 4, rows: "auto" };
     }
 
     getLayoutOptions() {
-      return { grid_columns: 2, grid_rows: 8 };
+      return { grid_columns: 2, grid_rows: "auto" };
     }
 
     connectedCallback() {
@@ -398,7 +402,8 @@
       $("status").textContent = t[status] || t.offline;
       var ico = $("ico");
       ico.innerHTML = svg(status === "faulted" ? ICONS.alert : idle ? ICONS.station : ICONS.car);
-      ico.className = charging ? "ico-charging" : status === "faulted" ? "ico-faulted" : idle ? "ico-idle" : "ico-ready";
+      ico.className = charging ? "ico-charging" : status === "faulted" ? "ico-faulted" : idle ? "ico-idle" :
+        status.indexOf("suspended") === 0 ? "ico-paused" : "ico-ready";
 
       $("power").textContent = formatPower(this._stateObj(r.cfg.power_entity), language);
       $("power").className = charging ? "num on" : "num";
