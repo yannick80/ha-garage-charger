@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- README: same layout as the other projects (Marketplace and HACS buttons, contents, checklist, options table, troubleshooting) with preview images rendered from the real card in light and dark theme, English and German.
+
 ## [1.1.1] - 2026-11-26
 
 ### Changed

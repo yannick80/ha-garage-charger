@@ -37,6 +37,7 @@ custom_components/garage_charger/
   www/garage-charger-card.js   card + editor (legacy-safe, see below)
   brand/           integration icons
 esphome/garage-display.yaml    firmware for the Guition ESP32-4848S040C
+docs/preview.html              README preview: real card, mocked hass (sh docs/render-previews.sh)
 tests/
   test_session.py  session logic, restart, config/options flow
   test_frontend.py static path + cache headers, resource create/update/de-dupe,
@@ -108,7 +109,7 @@ Users never copy files or add resources by hand.
 ## Docs to update with every card change
 
 - **README:** the install steps, the options with a YAML example, and
-  upgrade notes.
+  upgrade notes. Re-render the preview images when the card's look changes.
 - **CHANGELOG:** entries under `[Unreleased]`, each describing what the
   user sees.
 - **This file:** the project structure and the test list.
