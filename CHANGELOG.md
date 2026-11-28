@@ -7,7 +7,10 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
-- Card: looks like the other dashboard cards. It uses the normal card background, border and font of your theme, a 16 px title, a single status line with the power next to it, and a 48 px button. Its height follows the content instead of 8 grid rows. *Paused* shows an amber icon. `display_style: true` keeps the dark colours of the garage display.
+- Card: looks like the other dashboard cards. It uses the normal card background, border and font of your theme, a single status line with the power next to it, and a 48 px button. Its height follows the content instead of 8 grid rows. *Paused* shows an amber icon. `display_style: true` keeps the dark colours of the garage display.
+
+### Removed
+- Card: the header row with title and clock. `title` and `show_clock` are no longer in the editor; existing configurations that set them keep working and are simply ignored.
 - README: same layout as the other projects (Marketplace and HACS buttons, contents, checklist, options table, troubleshooting) with preview images rendered from the real card in light and dark theme, English and German.
 
 ## [1.1.1] - 2026-11-26

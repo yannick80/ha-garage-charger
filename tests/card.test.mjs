@@ -255,3 +255,16 @@ test("theme colours by default, dark display look on request", () => {
   assert.equal(display.shadowRoot.getElementById("card").className, "card display");
   assert.equal(display.shadowRoot.getElementById("ico").className, "ico-idle");
 });
+
+test("no header row, also for older configs with title and show_clock", async () => {
+  const { h } = helpers();
+  const c = card(h, Object.assign({ title: "Garage", show_clock: true }, ENTITIES));
+  c.hass = hassWith(states("charging", "7360"));
+  assert.doesNotMatch(c.shadowRoot.innerHTML, /id="(title|clock)"/);
+  assert.doesNotMatch(c.shadowRoot.innerHTML, /class="head"/);
+  assert.equal(c.shadowRoot.getElementById("status").textContent, "Lädt");
+  const stub = await h.GarageChargerCard.getStubConfig({
+    callWS: () => Promise.resolve([{ entry_id: "abc", title: "Garage" }]),
+  });
+  assert.deepEqual(Object.keys(stub), ["entry_id"]);
+});
