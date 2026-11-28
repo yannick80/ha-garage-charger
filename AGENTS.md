@@ -50,7 +50,7 @@ tests/
                    logic, formatting, hints without config, exact service
                    call, refuse-don't-queue, background status change,
                    entities from entry, i18n, failed call, stub config,
-                   theme vs. display_style
+                   theme vs. display_style, no header row
 ```
 
 Tests:

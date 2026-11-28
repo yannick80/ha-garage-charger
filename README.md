@@ -34,9 +34,9 @@ Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.
 ## What you get
 
 - **Two sensors per charger:** charging time (`Ladedauer`) and charged energy (`Geladen`, kWh) of the current session. They pause with the charger and survive restarts.
-- **A dashboard card** with status, power, clock, charging time, energy and one big Start/Stop button. It ships with the integration and is registered automatically: no second repository, no resource to add, no file to copy.
+- **A dashboard card** with status, power, charging time, energy and one big Start/Stop button. It ships with the integration and is registered automatically: no second repository, no resource to add, no file to copy.
 - **Looks like a normal Home Assistant card:** theme background, border and fonts, the same sizes as other cards, height follows the content. `display_style: true` switches to the dark colours of the garage display.
-- **A visual editor:** pick the charger, the title, the clock and the look.
+- **A visual editor:** pick the charger and the look.
 - **Works on old wall tablets** and WebViews (legacy-safe JavaScript).
 - **German and English**, following the Home Assistant language.
 - **An optional ESPHome display** with the same look for a 4″ touch panel in the garage.
@@ -111,16 +111,15 @@ In YAML:
 ```yaml
 type: custom:garage-charger-card
 entry_id: <id of the Garage Charger entry>   # filled in by the editor
-title: Garage
 ```
 
 | Option | Default | Description |
 |---|---|---|
 | `entry_id` | – | The Garage Charger entry. The editor fills in the first one. |
-| `title` | `Garage` | Card title |
-| `show_clock` | `true` | Show the time in the header |
 | `display_style` | `false` | Dark colours of the garage display instead of your theme colours |
 | `status_entity`, `power_entity`, `start_button`, `stop_button`, `duration_entity`, `energy_entity` | from the integration | Override a single entity. Cards that list the entities explicitly keep working. |
+
+The card has no header row. `title` and `show_clock` from older configurations are ignored.
 
 If something is missing, the card shows a hint and disables the button. It never guesses an entity.
 

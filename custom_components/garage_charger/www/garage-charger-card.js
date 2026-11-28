@@ -6,8 +6,6 @@
  *
  *   type: custom:garage-charger-card
  *   entry_id: <Garage Charger config entry>   # the editor fills this in
- *   title: Garage                              # optional
- *   show_clock: true                           # optional
  *   display_style: false                       # optional: dark display look
  *
  * Every entity can be overridden explicitly (status_entity, power_entity,
@@ -62,8 +60,6 @@
       hint_entry: "Der gewählte Lader ist nicht (mehr) eingerichtet. Bitte im Karten-Editor neu auswählen.",
       hint_missing: "Es fehlen Entitäten: {keys}. Bitte die Integration unter „Konfigurieren“ ergänzen.",
       ed_entry: "Lader",
-      ed_title: "Titel",
-      ed_clock: "Uhrzeit anzeigen",
       ed_display: "Dunkle Optik wie das Garagen-Display (statt Theme-Farben)",
     },
     en: {
@@ -85,8 +81,6 @@
       hint_entry: "The selected charger is not configured (any more). Please pick it again in the card editor.",
       hint_missing: "Missing entities: {keys}. Please add them under “Configure” in the integration.",
       ed_entry: "Charger",
-      ed_title: "Title",
-      ed_clock: "Show clock",
       ed_display: "Dark look of the garage display (instead of theme colours)",
     },
   };
@@ -175,7 +169,7 @@
 
   // --------------------------------------------------------------- card --
   // Same look as the other dashboard cards: a normal ha-card (theme
-  // background, border and radius), 16px title, 14px rows, 48px button.
+  // background, border and radius), no header row, 14px rows, 48px button.
   // `display_style: true` switches to the dark colours of the garage display.
   // Tints use a ::before layer with currentColor (no colour mixing, old WebViews).
   var STYLE =
@@ -193,9 +187,6 @@
     "--gc-green:#0FDE41;--gc-on-green:#0B0E14;--gc-red:#E5484D;--gc-on-red:#fff;--gc-amber:#F5A524;" +
     "--gc-off-text:#5C6578;background:var(--gc-bg);font-family:Montserrat,system-ui,sans-serif}" +
     ".card{display:block;box-sizing:border-box;height:100%;padding:14px 16px 12px;overflow:hidden;color:var(--gc-text)}" +
-    ".head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}" +
-    "#title{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    "#clock{flex:none;margin-left:8px;font-size:13px;color:var(--gc-dim)}" +
     ".main{display:flex;align-items:center}" +
     "#ico{flex:none;display:flex;margin-right:12px}" +
     "#ico svg{width:24px;height:24px;fill:currentColor}" +
@@ -229,7 +220,6 @@
 
   var LAYOUT =
     '<ha-card class="card" id="card">' +
-    '<div class="head"><span id="title"></span><span id="clock"></span></div>' +
     '<div class="main">' +
     '<span id="ico"></span><span id="status"></span>' +
     '<span class="power"><span id="bolt">' + svg(ICONS.bolt) + "</span>" +
@@ -246,7 +236,8 @@
   class GarageChargerCard extends HTMLElement {
     setConfig(config) {
       // No exception for missing options: the card shows a hint instead.
-      this._config = Object.assign({ title: "Garage", show_clock: true }, config || {});
+      // `title` and `show_clock` from older configs are accepted and ignored.
+      this._config = Object.assign({}, config || {});
       this._pending = null; // {status, until}
       this._error = null; // {text, until}
       this._entries = null;
@@ -264,12 +255,12 @@
       try {
         var entries = await withTimeout(hass.callWS({ type: WS_ENTRIES }), 3000);
         if (entries && entries.length) {
-          return { entry_id: entries[0].entry_id, title: entries[0].title, show_clock: true };
+          return { entry_id: entries[0].entry_id };
         }
       } catch (err) {
         console.error("garage-charger-card: stub config", err);
       }
-      return { title: "Garage", show_clock: true };
+      return {};
     }
 
     getCardSize() { return 4; }
@@ -393,9 +384,6 @@
       if (this._error && Date.now() > this._error.until) this._error = null;
 
       $("card").className = c.display_style ? "card display" : "card";
-      $("title").textContent = c.title || "";
-      $("clock").textContent = c.show_clock === false ? "" :
-        new Date().toLocaleTimeString(language === "de" ? "de-DE" : undefined, { hour: "2-digit", minute: "2-digit" });
 
       var charging = status === "charging";
       var idle = IDLE.indexOf(status) !== -1;
@@ -483,7 +471,6 @@
           if (!self._config.entry_id && self._entries.length) {
             self._emit(Object.assign({}, self._config, {
               entry_id: self._entries[0].entry_id,
-              title: self._config.title || self._entries[0].title,
             }));
           }
           self._render();
@@ -505,8 +492,6 @@
       });
       return [
         { name: "entry_id", required: true, selector: { select: { options: options, mode: "dropdown" } } },
-        { name: "title", selector: { text: {} } },
-        { name: "show_clock", selector: { boolean: {} } },
         { name: "display_style", selector: { boolean: {} } },
       ];
     }
@@ -518,7 +503,7 @@
         ensureHaForm().then(function () {
           if (self._form) return;
           var form = document.createElement("ha-form");
-          var labels = { entry_id: "ed_entry", title: "ed_title", show_clock: "ed_clock", display_style: "ed_display" };
+          var labels = { entry_id: "ed_entry", display_style: "ed_display" };
           form.computeLabel = function (s) { return tr(self._hass, labels[s.name]); };
           form.addEventListener("value-changed", function (ev) {
             self._emit(Object.assign({}, self._config, ev.detail.value));
@@ -531,7 +516,7 @@
       }
       this._form.hass = this._hass;
       this._form.schema = this._schema();
-      this._form.data = Object.assign({ show_clock: true }, this._config);
+      this._form.data = this._config;
     }
   }
 

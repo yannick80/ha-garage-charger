@@ -91,7 +91,7 @@
       row.className = "row";
       for (const [h, extra] of cards) {
         const c = document.createElement("garage-charger-card");
-        c.setConfig(Object.assign({ title: "Garage" }, ENTITIES, extra || {}));
+        c.setConfig(Object.assign({}, ENTITIES, extra || {}));
         c.hass = h;
         row.appendChild(c);
       }
