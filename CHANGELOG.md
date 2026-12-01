@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- ESPHome display: smooth, anti-aliased text and icons (`bpp: 4`) instead of jagged edges. The firmware gets a little larger; the board has plenty of flash.
+
+### Added
+- ESPHome display: the hint at the top says what is missing, **Kein WLAN** (no Wi-Fi) or **Kein HA** (Home Assistant not connected), instead of the same red Wi-Fi icon for both.
+- README: adding the display in Home Assistant is now its own setup step.
+- CI: the ESPHome configuration is validated with `esphome config`.
+
 ## [1.2.0] - 2026-11-28
 
 ### Changed

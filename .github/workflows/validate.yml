@@ -50,3 +50,18 @@ jobs:
           node-version: "22"
       - run: node --check custom_components/garage_charger/www/garage-charger-card.js
       - run: node --test tests/*.mjs
+
+  esphome:
+    name: ESPHome config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install esphome
+      # dummy secrets: a valid random API key, everything else from the example
+      - run: |
+          sed "s|REPLACE_WITH_32_BYTE_BASE64_KEY|$(openssl rand -base64 32)|" \
+            esphome/secrets.yaml.example > esphome/secrets.yaml
+      - run: esphome config esphome/garage-display.yaml > /dev/null
