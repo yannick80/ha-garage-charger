@@ -153,13 +153,14 @@ You need a **Guition ESP32-4848S040C** (ESP32-S3, 4″ 480×480 IPS, capacitive 
 1. Set the entity IDs under `substitutions` in [`esphome/garage-display.yaml`](esphome/garage-display.yaml).
 2. Create a device in the ESPHome Device Builder and paste the YAML. Add the values from `secrets.yaml.example` to your secrets.
 3. Flash the first time over USB-C. Later updates go over Wi-Fi.
-4. In Home Assistant: **Settings** > **Devices & services** > **ESPHome** > **Garage Display** > **Configure**, and enable **Allow the device to perform Home Assistant actions**.
+4. In Home Assistant, go to **Settings** > **Devices & services**. ESPHome shows **Garage Display** as discovered: select **Add** and enter the `api_key` from your secrets. If nothing is discovered (for example in another VLAN), add the ESPHome integration with the display's IP address.
+5. Open **ESPHome** > **Garage Display** > **Configure**, and enable **Allow the device to perform Home Assistant actions**.
 
 How the display behaves:
 
 - The screen turns off after 120 s, but never while charging. The first touch only wakes it.
 - Any status change wakes the screen.
-- A red Wi-Fi icon means the connection to Home Assistant is lost.
+- A red hint at the top says what is missing: **Kein WLAN** (no Wi-Fi) or **Kein HA** (Wi-Fi is fine, but Home Assistant is not connected, for example because the display is not added under **Settings** > **Devices & services** > **ESPHome** yet).
 - `sensor.garage_display_board_temperature` reports the chip temperature every minute (a 5-minute moving average). It runs a few °C above the air around the board, so it shows summer and winter extremes in the garage.
 
 Example warning (the threshold is a suggestion: LCD panels of this class are typically rated to about 60–70 °C):

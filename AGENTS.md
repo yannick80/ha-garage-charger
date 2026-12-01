@@ -60,6 +60,10 @@ pytest
 node --test tests/*.mjs
 ```
 
+The ESPHome config is checked in CI with `esphome config` (needs Python 3.11+,
+not available on this Mac). Fonts there always use `bpp: 4`: without it
+the display shows jagged text.
+
 ## Dashboard card
 
 Users never copy files or add resources by hand.

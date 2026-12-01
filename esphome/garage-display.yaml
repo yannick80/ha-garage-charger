@@ -55,9 +55,9 @@ api:
   encryption:
     key: !secret api_key
   on_client_connected:
-    - lvgl.widget.hide: lbl_warn
+    - script.execute: update_connection
   on_client_disconnected:
-    - lvgl.widget.show: lbl_warn
+    - script.execute: update_connection
 
 ota:
   - platform: esphome
@@ -68,6 +68,10 @@ wifi:
   password: !secret wifi_password
   ap:
     ssid: "Garage-Display Fallback"
+  on_connect:
+    - script.execute: update_connection
+  on_disconnect:
+    - script.execute: update_connection
 
 captive_portal:
 
@@ -182,6 +186,31 @@ time:
 
 # ----------------------------------------------------------------- logic --
 script:
+  # Header hint: "Kein WLAN" (no Wi-Fi) or "Kein HA" (Wi-Fi fine, but Home
+  # Assistant is not connected). Re-checked 1 s after each event, because a
+  # second API client (e.g. the ESPHome log viewer) disconnecting must not
+  # show "Kein HA" while Home Assistant is still connected.
+  - id: update_connection
+    mode: restart
+    then:
+      - delay: 1s
+      - if:
+          condition:
+            api.connected:
+          then:
+            - lvgl.widget.hide: box_warn
+          else:
+            - if:
+                condition:
+                  wifi.connected:
+                then:
+                  - lvgl.label.update: { id: lbl_warn, text: "\U000F1A47" }
+                  - lvgl.label.update: { id: lbl_warn_txt, text: "Kein HA" }
+                else:
+                  - lvgl.label.update: { id: lbl_warn, text: "\U000F05AA" }
+                  - lvgl.label.update: { id: lbl_warn_txt, text: "Kein WLAN" }
+            - lvgl.widget.show: box_warn
+
   - id: update_clock
     then:
       - lvgl.label.update:
@@ -233,36 +262,45 @@ script:
       - script.execute: refresh_button
 
 # ------------------------------------------------------------------- fonts --
+# bpp: 4 = 16 levels of anti-aliasing. The default (bpp: 1) has no smoothing
+# and gives jagged, pixelated edges on this 480x480 panel.
 font:
   - file: { type: gfonts, family: Montserrat, weight: 600 }
     id: f_title
     size: 28
+    bpp: 4
     glyphsets: [GF_Latin_Core]
   - file: { type: gfonts, family: Montserrat, weight: 500 }
     id: f_md
     size: 26
+    bpp: 4
     glyphsets: [GF_Latin_Core]
   - file: { type: gfonts, family: Montserrat, weight: 600 }
     id: f_btn
     size: 30
+    bpp: 4
     glyphsets: [GF_Latin_Core]
   - file: { type: gfonts, family: Montserrat, weight: 600 }
     id: f_val
     size: 34
+    bpp: 4
     glyphsets: [GF_Latin_Core]
   - file: { type: gfonts, family: Montserrat, weight: 500 }
     id: f_sm
     size: 18
+    bpp: 4
     glyphsets: [GF_Latin_Core]
   - file: { type: gfonts, family: Montserrat, weight: 700 }
     id: f_big
     size: 100
+    bpp: 4
     glyphs: "0123456789.,-"
   - file:
       type: web
       url: https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf
     id: f_icon_l
     size: 56
+    bpp: 4
     glyphs:
       - "\U000F0B6C"   # car-electric
       - "\U000F05F1"   # ev-station
@@ -273,11 +311,20 @@ font:
       url: https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf
     id: f_icon
     size: 32
+    bpp: 4
     glyphs:
-      - "\U000F05AA"   # wifi-off
       - "\U000F040A"   # play
       - "\U000F04DB"   # stop
       - "\U000F051F"   # timer-sand
+  - file:
+      type: web
+      url: https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf
+    id: f_icon_s
+    size: 24
+    bpp: 4
+    glyphs:
+      - "\U000F05AA"   # wifi-off
+      - "\U000F1A47"   # home-off-outline
 
 # ------------------------------------------------------- data from Home Assistant --
 sensor:
@@ -395,7 +442,24 @@ lvgl:
       widgets:
         # ---- header ------------------------------------------------------
         - label: { text: "Garage", text_font: f_title, x: 20, y: 16 }
-        - label: { id: lbl_warn, text: "\U000F05AA", text_font: f_icon, text_color: 0xE5484D, align: TOP_MID, y: 14 }
+        - obj:
+            id: box_warn
+            align: TOP_MID
+            y: 18
+            width: SIZE_CONTENT
+            height: SIZE_CONTENT
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            scrollable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              flex_align_cross: CENTER
+              pad_column: 6
+            widgets:
+              - label: { id: lbl_warn, text: "\U000F05AA", text_font: f_icon_s, text_color: 0xE5484D }
+              - label: { id: lbl_warn_txt, text: "Kein WLAN", text_font: f_sm, text_color: 0xE5484D }
         - label: { id: lbl_clock, text: "--:--", text_font: f_title, align: TOP_RIGHT, x: -20, y: 16 }
 
         # ---- main card ---------------------------------------------------
