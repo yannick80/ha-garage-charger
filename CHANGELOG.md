@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
 ### Changed
 - ESPHome display: smooth, anti-aliased text and icons (`bpp: 4`) instead of jagged edges. The firmware gets a little larger; the board has plenty of flash.
 
@@ -71,7 +73,8 @@ First release.
 - **Tests and CI:** session logic, card registration, websocket, card source
   rules, `node --test` card tests, HACS and hassfest checks.
 
-[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.0.0...v1.1.0
