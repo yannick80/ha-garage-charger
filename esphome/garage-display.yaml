@@ -121,7 +121,7 @@ display:
     update_interval: never
     spi_mode: MODE3
     color_order: RGB
-    invert_colors: true
+    invert_colors: false   # true inverts every colour on this panel (dark → light)
     dimensions:
       width: 480
       height: 480

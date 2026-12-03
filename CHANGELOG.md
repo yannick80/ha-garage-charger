@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- ESPHome display: all colours were inverted on the real panel (dark background shown light, green button pink). `invert_colors` is `false` now; with `true` the ST7701S driver sends the panel's invert command.
+
 ## [1.3.0] - 2026-12-01
 
 ### Changed
