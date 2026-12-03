@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - ESPHome display: all colours were inverted on the real panel (dark background shown light, green button pink). `invert_colors` is `false` now; with `true` the ST7701S driver sends the panel's invert command.
+- ESPHome display: taps landed in the wrong place – the GT911 touch controller reports 1024×600 instead of 480×480, so every touch was squeezed towards the top left and the Start/Stop button could be missed. The touchscreen is calibrated to 0–480 now.
 
 ## [1.3.0] - 2026-12-01
 
