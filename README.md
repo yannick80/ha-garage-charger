@@ -14,7 +14,7 @@
 
 A Home Assistant integration and dashboard card for a **wallbox in the garage**, plus a matching **ESPHome touch display** for the wall. It counts charging time and charged energy per session and gives you one big Start/Stop button.
 
-Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS)) with a **Shelly 3EM-63T Gen3** measuring the charging power. It works with any charger whose status sensor reports `preparing` / `charging` / … and that exposes start and stop button entities.
+Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS)) whose integration also reports the charging power. A separate meter such as a **Shelly 3EM-63T Gen3** is optional. It works with any charger whose status sensor reports `preparing` / `charging` / … and that exposes start and stop button entities.
 
 ![The card in light and dark theme: plugged in and ready, charging at 7.4 kW, no vehicle, paused for lack of PV, and the dark garage-display colours](docs/preview.png)
 
@@ -33,7 +33,7 @@ Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.
 
 ## What you get
 
-- **Two sensors per charger:** charging time (`Ladedauer`) and charged energy (`Geladen`, kWh) of the current session. They pause with the charger and survive restarts.
+- **Three sensors per charger:** charging time (`Ladedauer`) and charged energy (`Geladen`, kWh) of the current session, and the last finished session (`Letzter Ladevorgang`, kWh). They pause with the charger and survive restarts.
 - **A dashboard card** with status, power, charging time, energy and one big Start/Stop button. It ships with the integration and is registered automatically: no second repository, no resource to add, no file to copy.
 - **Looks like a normal Home Assistant card:** theme background, border and fonts, the same sizes as other cards, height follows the content. `display_style: true` switches to the dark colours of the garage display.
 - **A visual editor:** pick the charger and the look.
@@ -52,7 +52,7 @@ Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.
 
 - [ ] **Home Assistant 2024.11 or newer.**
 - [ ] **A charger in Home Assistant** with a **status** sensor (`available`, `preparing`, `charging`, …) and **start** and **stop** button entities.
-- [ ] **A power sensor and an energy meter** for the wallbox, for example a Shelly 3EM-63T Gen3 in the distribution board.
+- [ ] **A power sensor and an energy meter** for the wallbox. The Alpha ESS integration provides both. A separate meter (e.g. a Shelly 3EM-63T Gen3 in the distribution board) is optional: it reports within seconds and without the cloud, instead of about every 2 minutes.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -94,10 +94,10 @@ Built for an **Alpha ESS** wallbox (via [homeassistant-alphaESS](https://github.
 2. Pick:
    - the charger **status** sensor (e.g. `sensor.<serial>_ev_charger_status`),
    - the charger **start** and **stop** buttons (e.g. `button.<serial>_start_charging` / `_stop_charging`),
-   - the **charging power** sensor (e.g. the Shelly's `sensor.<shelly>_total_active_power`),
-   - the **energy** meter of the wallbox (e.g. the Shelly's `sensor.<shelly>_total_active_energy`).
+   - the **charging power** sensor (e.g. `sensor.<serial>_electric_vehicle_power_one`, or `sensor.<shelly>_total_active_power`),
+   - the **energy** meter of the wallbox (e.g. `sensor.<serial>_daily_ev_charging_energy`, or `sensor.<shelly>_total_active_energy`).
 
-With the name "Garage" this creates `sensor.garage_ladedauer` and `sensor.garage_geladen`. You can change the entities later under **Configure**.
+With the name "Garage" this creates `sensor.garage_ladedauer`, `sensor.garage_geladen` and `sensor.garage_letzter_ladevorgang`. You can change the entities later under **Configure**.
 
 ## Dashboard card
 
@@ -142,6 +142,7 @@ Cloud chargers report a new status with a delay. After a tap the button shows *P
 - **Background pauses:** the session continues through pauses (e.g. the wallbox stops for lack of PV). Time only counts while actually charging.
 - **Stop button:** pressing Stop anywhere (display, dashboard, app) resets both values to zero.
 - **Unplugging the car:** resets both values, just like Stop.
+- **Last session:** `Letzter Ladevorgang` keeps the energy of the finished session, with `duration_minutes`, `started` and `ended` as attributes. Cloud meters lag behind, so it still takes late energy for up to 10 minutes.
 - **Energy meter:** any counter works, including ones that restart at zero every day, such as the Alpha ESS EV counter. The charged energy keeps adding up past midnight and through short dropouts.
 - **Restarts:** the values survive Home Assistant restarts.
 
@@ -188,7 +189,7 @@ automation:
 
 ### Hardware note
 
-The Shelly 3EM-63T Gen3 goes into the distribution board on the wallbox supply. **That is mains work and must be done by a qualified electrician.**
+The optional Shelly 3EM-63T Gen3 goes into the distribution board on the wallbox supply. **That is mains work and must be done by a qualified electrician.**
 
 ## Troubleshooting & FAQ
 

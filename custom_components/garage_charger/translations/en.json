@@ -9,8 +9,8 @@
           "status_entity": "Charger status sensor (e.g. …_ev_charger_status)",
           "start_button": "Wallbox start button",
           "stop_button": "Wallbox stop button",
-          "power_entity": "Charging power (Shelly, W)",
-          "energy_entity": "Wallbox energy meter (Shelly, total kWh)"
+          "power_entity": "Charging power (W, e.g. from the charger or a Shelly)",
+          "energy_entity": "Wallbox energy meter (kWh, daily counters work too)"
         }
       }
     },
@@ -26,8 +26,8 @@
           "status_entity": "Charger status sensor (e.g. …_ev_charger_status)",
           "start_button": "Wallbox start button",
           "stop_button": "Wallbox stop button",
-          "power_entity": "Charging power (Shelly, W)",
-          "energy_entity": "Wallbox energy meter (Shelly, total kWh)"
+          "power_entity": "Charging power (W, e.g. from the charger or a Shelly)",
+          "energy_entity": "Wallbox energy meter (kWh, daily counters work too)"
         }
       }
     }

@@ -6,7 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- New sensor `Letzter Ladevorgang`: the energy of the last finished session, with duration, start and end as attributes. It also takes the energy that cloud meters report up to 10 minutes late. A finished session stored by 1.3.0 is carried over.
+
 ### Changed
+- README and setup texts: a separate meter such as a Shelly is optional. The charger's own power and energy sensors work, including daily counters.
 - Unplugging the car now resets charging time and charged energy, just like pressing Stop. Until now the values stayed until the next session.
 
 ### Fixed

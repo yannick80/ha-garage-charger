@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
 
 from custom_components.garage_charger.const import DOMAIN
 
@@ -52,6 +53,12 @@ def _vals(hass):
         hass.states.get("sensor.garage_ladedauer").state,
         hass.states.get("sensor.garage_geladen").state,
     )
+
+
+def _last(hass):
+    """Energy, minutes of the last session."""
+    state = hass.states.get("sensor.garage_letzter_ladevorgang")
+    return state.state, state.attributes.get("duration_minutes")
 
 
 async def _status(hass, s):
@@ -241,6 +248,8 @@ async def test_stored_session_of_1_3_0_is_migrated(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert _vals(hass) == ("10" if phase == "active" else "0", expected)
+    # a finished session of 1.3.0 becomes the last session
+    assert _last(hass) == (("unknown", None) if phase == "active" else ("2.0", 10))
 
 
 async def test_replay_of_a_real_cloudy_session(hass: HomeAssistant, freezer) -> None:
@@ -272,6 +281,78 @@ async def test_replay_of_a_real_cloudy_session(hass: HomeAssistant, freezer) -> 
     assert _vals(hass) == ("13", "1.07")
     await _status(hass, "available")
     assert _vals(hass) == ("0", "0.0")
+    assert _last(hass) == ("1.07", 13)
+    freezer.tick(timedelta(minutes=6))        # the cloud meter reports the rest
+    await _energy(hass, 1.77)
+    assert _last(hass) == ("1.14", 13)
+    assert _vals(hass) == ("0", "0.0")
+
+
+async def test_last_session_on_unplug_and_stop(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    assert _last(hass) == ("unknown", None)
+
+    start = dt_util.utcnow()
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 30)
+    await _energy(hass, 104)
+    assert _last(hass) == ("unknown", None)   # still running
+    await _status(hass, "available")
+    assert _last(hass) == ("4.0", 30)
+    attrs = hass.states.get("sensor.garage_letzter_ladevorgang").attributes
+    assert attrs["started"] == dt_util.as_local(start).isoformat(timespec="seconds")
+    assert attrs["ended"] == dt_util.as_local(start + timedelta(minutes=30)).isoformat(timespec="seconds")
+
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 10)
+    await _energy(hass, 105)
+    assert _last(hass) == ("4.0", 30)         # kept while the next one runs
+    hass.states.async_set(STOP, "2026-11-17T19:00:00+00:00")
+    await hass.async_block_till_done()
+    assert _vals(hass) == ("0", "0.0")
+    assert _last(hass) == ("1.0", 10)
+
+
+async def test_last_session_ignores_energy_that_is_not_its_own(
+    hass: HomeAssistant, freezer
+) -> None:
+    await _setup(hass)
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 10)
+    await _energy(hass, 101)
+    await _status(hass, "available")
+    await _status(hass, "charging")           # next car: energy belongs to it
+    await _energy(hass, 102)
+    assert (_vals(hass)[1], _last(hass)[0]) == ("1.0", "1.0")
+    await _status(hass, "available")
+    await _tick(hass, freezer, 11)            # too late to belong to the session
+    await _energy(hass, 103)
+    assert _last(hass)[0] == "1.0"
+
+
+async def test_last_session_not_replaced_by_a_blip(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 10)
+    await _energy(hass, 101)
+    await _status(hass, "available")
+    await _status(hass, "charging")
+    freezer.tick(timedelta(seconds=20))
+    await _status(hass, "available")
+    assert _last(hass) == ("1.0", 10)
+
+
+async def test_last_session_survives_restart(hass: HomeAssistant, freezer) -> None:
+    entry = await _setup(hass)
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 10)
+    await _energy(hass, 101)
+    await _status(hass, "available")
+    before = hass.states.get("sensor.garage_letzter_ladevorgang").attributes
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _last(hass) == ("1.0", 10)
+    assert hass.states.get("sensor.garage_letzter_ladevorgang").attributes == before
 
 
 async def test_button_coming_online_is_not_a_press(hass: HomeAssistant, freezer) -> None:
