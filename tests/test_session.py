@@ -119,21 +119,159 @@ async def test_stop_resets(hass: HomeAssistant, freezer: FrozenDateTimeFactory) 
     assert _vals(hass) == ("3", "0.5")
 
 
-async def test_unplug_freezes_values(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_unplug_resets(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     await _setup(hass)
     await _status(hass, "charging")
     await _tick(hass, freezer, 60)
     await _energy(hass, 110)
-    await _status(hass, "available")          # unplugged without Stop
-    await _energy(hass, 111)                  # meter moves on (other load) – ignored
-    await _tick(hass, freezer, 30)
     assert _vals(hass) == ("60", "10.0")
+
+    await _status(hass, "available")          # unplugged without Stop
+    assert _vals(hass) == ("0", "0.0")
+    assert hass.states.get("sensor.garage_ladedauer").attributes["phase"] == "idle"
+    await _energy(hass, 110.5)                # late meter update: no session, ignored
+    assert _vals(hass) == ("0", "0.0")
 
     # new car, new session
     await _status(hass, "preparing")
     await _status(hass, "charging")
     await _tick(hass, freezer, 1)
-    assert _vals(hass) == ("1", "0.0")
+    await _energy(hass, 111)
+    assert _vals(hass) == ("1", "0.5")
+
+
+async def test_unplug_resets_from_pause_and_after_dropout(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    for before_unplug in ("suspended_evse", "unavailable"):
+        await _status(hass, "charging")
+        await _tick(hass, freezer, 5)
+        await _status(hass, before_unplug)
+        assert _vals(hass)[0] == "5"
+        await _status(hass, "available")
+        assert _vals(hass) == ("0", "0.0")
+
+
+async def test_unplugged_while_integration_was_down(hass: HomeAssistant, freezer) -> None:
+    entry = await _setup(hass)
+    await _status(hass, "charging")
+    await _tick(hass, freezer, 5)
+    await _energy(hass, 101)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.states.async_set(STATUS, "available")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _vals(hass) == ("0", "0.0")
+
+
+async def test_daily_counter_reset_at_midnight(hass: HomeAssistant, freezer) -> None:
+    """Alpha's EV counter goes unknown and restarts at 0 every night."""
+    await _setup(hass)
+    await _energy(hass, 5.0)
+    await _status(hass, "charging")
+    await _energy(hass, 8.0)
+    assert _vals(hass)[1] == "3.0"
+    await _status(hass, "suspended_evse")     # car stays plugged in overnight
+    for state, expected in (("unknown", "3.0"), (0.0, "3.0"), (0.5, "3.5")):
+        await _energy(hass, state)
+        assert _vals(hass)[1] == expected
+    await _status(hass, "charging")
+    await _energy(hass, 9.0)
+    assert _vals(hass)[1] == "12.0"
+
+
+async def test_meter_dropout_keeps_value(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    await _status(hass, "charging")
+    await _energy(hass, 102)
+    for bad in ("unavailable", "unknown", "nan"):
+        await _energy(hass, bad)
+        assert _vals(hass)[1] == "2.0"
+    await _energy(hass, 103)                  # energy during the dropout counts
+    assert _vals(hass)[1] == "3.0"
+
+
+async def test_meter_unavailable_at_session_start(hass: HomeAssistant, freezer) -> None:
+    """The meter's total must not be counted as charged energy."""
+    await _setup(hass)
+    await _energy(hass, "unavailable")
+    await _status(hass, "charging")
+    await _energy(hass, 100)
+    assert _vals(hass)[1] == "0.0"
+    await _energy(hass, 101.5)
+    assert _vals(hass)[1] == "1.5"
+
+
+async def test_small_meter_dip_is_not_a_reset(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    await _status(hass, "charging")
+    for value, expected in ((102, "2.0"), (101.99, "2.0"), (102, "2.0"), (102.5, "2.5")):
+        await _energy(hass, value)
+        assert _vals(hass)[1] == expected
+
+
+@pytest.mark.parametrize(
+    ("phase", "status", "expected"),
+    [("active", "charging", "3.0"), ("ended", "preparing", "0.0")],
+)
+async def test_stored_session_of_1_3_0_is_migrated(
+    hass: HomeAssistant, hass_storage, phase, status, expected
+) -> None:
+    hass.states.async_set(STATUS, status)
+    hass.states.async_set(STOP, "unknown")
+    hass.states.async_set(ENERGY, "103", KWH)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Garage",
+        data={"status_entity": STATUS, "stop_button": STOP, "energy_entity": ENERGY},
+    )
+    entry.add_to_hass(hass)
+    key = f"{DOMAIN}.{entry.entry_id}"
+    hass_storage[key] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "phase": phase,
+            "energy_start": 100.0,
+            "energy_end": 102.0,
+            "seconds": 600.0,
+            "charging_since": None,
+        },
+    }
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _vals(hass) == ("10" if phase == "active" else "0", expected)
+
+
+async def test_replay_of_a_real_cloudy_session(hass: HomeAssistant, freezer) -> None:
+    """Recorded Alpha ESS cloud data: pauses, a late meter, then unplugged."""
+    await _setup(hass)
+    await _energy(hass, 0.63)
+    last = 0
+    for second, kind, value, expected in (
+        (0, "status", "preparing", "0.0"),
+        (107, "status", "suspended_evse", "0.0"),
+        (242, "status", "charging", "0.0"),
+        (363, "status", "suspended_evse", "0.0"),
+        (675, "energy", 0.84, "0.21"),
+        (1073, "status", "charging", "0.21"),
+        (1546, "status", "suspended_evse", "0.21"),
+        (1668, "energy", 1.11, "0.48"),
+        (1913, "energy", 1.37, "0.74"),
+        (2240, "status", "charging", "0.74"),
+        (2371, "status", "suspended_evse", "0.74"),
+        (2478, "energy", 1.5, "0.87"),
+        (2791, "energy", 1.7, "1.07"),
+        (2862, "status", "charging", "1.07"),
+        (2962, "status", "suspended_evse", "1.07"),
+    ):
+        freezer.tick(timedelta(seconds=second - last))
+        last = second
+        await (_status if kind == "status" else _energy)(hass, value)
+        assert _vals(hass)[1] == expected
+    assert _vals(hass) == ("13", "1.07")
+    await _status(hass, "available")
+    assert _vals(hass) == ("0", "0.0")
 
 
 async def test_button_coming_online_is_not_a_press(hass: HomeAssistant, freezer) -> None:

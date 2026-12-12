@@ -17,7 +17,6 @@ IGNORED_STATES = ("unknown", "unavailable")
 
 PHASE_IDLE = "idle"
 PHASE_ACTIVE = "active"
-PHASE_ENDED = "ended"
 
 CARD_FILENAME = "garage-charger-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"

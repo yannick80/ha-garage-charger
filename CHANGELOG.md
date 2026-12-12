@@ -6,7 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Unplugging the car now resets charging time and charged energy, just like pressing Stop. Until now the values stayed until the next session.
+
 ### Fixed
+- `Geladen` no longer drops to 0 when the energy counter restarts at zero while the car stays plugged in. The Alpha ESS EV counter does this every night.
+- `Geladen` keeps its value while the energy sensor is unavailable. If the sensor is unavailable when a session starts, the meter's total is no longer counted as charged energy.
 - ESPHome display: all colours were inverted on the real panel (dark background shown light, green button pink). `invert_colors` is `false` now; with `true` the ST7701S driver sends the panel's invert command.
 - ESPHome display: taps landed in the wrong place – the GT911 touch controller reports 1024×600 instead of 480×480, so every touch was squeezed towards the top left and the Start/Stop button could be missed. The touchscreen is calibrated to 0–480 now.
 

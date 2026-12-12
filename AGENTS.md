@@ -29,7 +29,7 @@ prevents one of those bugs.
 ```
 custom_components/garage_charger/
   __init__.py      async_setup: websocket + card registration; entry setup: session + sensors
-  session.py       charging-session state machine (pause/resume, Stop reset, persistence)
+  session.py       charging-session state machine (pause/resume, reset on Stop/unplug, summed energy, persistence)
   sensor.py        Ladedauer (min) and Geladen (kWh)
   config_flow.py   setup + options: status, start, stop, power, energy entities
   frontend.py      serve card, Lovelace resource (storage) / extra JS (YAML), idempotent, non-fatal
