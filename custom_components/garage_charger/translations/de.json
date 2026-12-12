@@ -9,8 +9,8 @@
           "status_entity": "Lader-Status (z. B. …_ev_charger_status)",
           "start_button": "Start-Button der Wallbox",
           "stop_button": "Stop-Button der Wallbox",
-          "power_entity": "Ladeleistung (Shelly, W)",
-          "energy_entity": "Energiezähler der Wallbox (Shelly, kWh gesamt)"
+          "power_entity": "Ladeleistung (W, z. B. vom Lader oder einem Shelly)",
+          "energy_entity": "Energiezähler der Wallbox (kWh, auch Tageszähler)"
         }
       }
     },
@@ -26,8 +26,8 @@
           "status_entity": "Lader-Status (z. B. …_ev_charger_status)",
           "start_button": "Start-Button der Wallbox",
           "stop_button": "Stop-Button der Wallbox",
-          "power_entity": "Ladeleistung (Shelly, W)",
-          "energy_entity": "Energiezähler der Wallbox (Shelly, kWh gesamt)"
+          "power_entity": "Ladeleistung (W, z. B. vom Lader oder einem Shelly)",
+          "energy_entity": "Energiezähler der Wallbox (kWh, auch Tageszähler)"
         }
       }
     }
