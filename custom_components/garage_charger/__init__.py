@@ -54,4 +54,7 @@ async def _async_reload(hass: HomeAssistant, entry: GarageChargerConfigEntry) ->
 
 async def async_unload_entry(hass: HomeAssistant, entry: GarageChargerConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    await entry.runtime_data.async_flush()
+    return True

@@ -141,7 +141,8 @@ Cloud chargers report a new status with a delay. After a tap the button shows *P
 - **Start:** a session starts at the first change to `charging`.
 - **Background pauses:** the session continues through pauses (e.g. the wallbox stops for lack of PV). Time only counts while actually charging.
 - **Stop button:** pressing Stop anywhere (display, dashboard, app) resets both values to zero.
-- **Unplugging without Stop:** the values are kept until the next session starts.
+- **Unplugging the car:** resets both values, just like Stop.
+- **Energy meter:** any counter works, including ones that restart at zero every day, such as the Alpha ESS EV counter. The charged energy keeps adding up past midnight and through short dropouts.
 - **Restarts:** the values survive Home Assistant restarts.
 
 ## ESPHome display (optional)
