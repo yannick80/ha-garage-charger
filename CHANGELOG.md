@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
 ### Added
 - New sensor `Letzter Ladevorgang`: the energy of the last finished session, with duration, start and end as attributes. It also takes the energy that cloud meters report up to 10 minutes late. A finished session stored by 1.3.0 is carried over.
 
@@ -86,7 +88,8 @@ First release.
 - **Tests and CI:** session logic, card registration, websocket, card source
   rules, `node --test` card tests, HACS and hassfest checks.
 
-[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/yannick80/ha-garage-charger/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/yannick80/ha-garage-charger/compare/v1.1.0...v1.1.1
